@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark light">
   <title>Fractal Graph Browser</title>
+  <script src="/theme.js"></script>
   <link rel="stylesheet" href="/app.css">
   <script type="module" src="/app.js"></script>
 </head>
@@ -21,7 +22,7 @@
     <button id="connectionShortcut" class="sidebar-connection" type="button"><span data-icon="plug"></span><span id="sidebarConnectionLabel">Connect to Graph</span><span>↗</span></button>
   </aside>
   <div class="app-shell">
-    <header class="topbar"><div>SharePoint <span class="slash">/</span> OneDrive</div><div class="topbar-right"><span id="streamStatus" class="muted">Connecting…</span><span class="vertical-rule"></span><button id="connectionToggle" class="connection-chip" type="button"><span id="connectionDot" class="status-dot"></span><span id="connectionLabel">Not connected</span><span>⌄</span></button></div></header>
+    <header class="topbar"><div>SharePoint <span class="slash">/</span> OneDrive</div><div class="topbar-right"><span id="streamStatus" class="muted">Connecting…</span><button id="themeToggle" class="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="true" title="Switch to light theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20.5 13a8.5 8.5 0 0 1-9.5-9.5A8.5 8.5 0 1 0 20.5 13Z"/></svg></button><span class="vertical-rule"></span><button id="connectionToggle" class="connection-chip" type="button"><span id="connectionDot" class="status-dot"></span><span id="connectionLabel">Not connected</span><span>⌄</span></button></div></header>
     <main>
       <div class="page-heading"><div><div class="eyebrow">MICROSOFT GRAPH</div><h1 id="pageTitle">Search your workspace</h1></div><button id="importButton" class="button secondary" type="button"><span data-icon="upload"></span>Import results</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
 

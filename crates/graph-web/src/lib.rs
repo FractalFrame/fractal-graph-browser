@@ -75,6 +75,15 @@ pub fn router(app: App) -> Router {
             get(|| async { asset("text/css; charset=utf-8", include_str!("../static/app.css")) }),
         )
         .route(
+            "/theme.js",
+            get(|| async {
+                asset(
+                    "text/javascript; charset=utf-8",
+                    include_str!("../static/theme.js"),
+                )
+            }),
+        )
+        .route(
             "/app.js",
             get(|| async {
                 asset(

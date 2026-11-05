@@ -45,7 +45,10 @@ site search/navigation. The example writes synthetic downloads below its own
 executable directory. Stop it before rebuilding the example on Windows.
 
 Check keyboard/focus behavior, narrow and desktop layouts, stale-response
-handling and concise UI copy. Real tenant access remains a separate smoke test
+handling and concise UI copy. Verify the [theme toggle](ui.md) in both themes,
+including results, status badges, notices, menus and Properties. Check that
+the choice survives reload and that switching still works with local storage
+unavailable. Real tenant access remains a separate smoke test
 using an externally obtained access token with suitable permissions.
 
 Use focused package tests during development and verify affected consumers

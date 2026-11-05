@@ -10,6 +10,17 @@ helpers, pagination and import validation. `events-worker.js` shares an SSE
 connection across same-origin tabs; three-second local snapshot polling also
 provides recovery/fallback. The worker holds no Graph credentials.
 
+`theme.js` initializes the theme before the stylesheet loads and owns the
+header's Dark theme toggle. Dark is the default, with charcoal/deep-navy
+surfaces and red accents inspired by [FractalFrame](https://fractalframe.eu/).
+The toggle switches between dark and light and exposes its state through
+`aria-pressed`. Only the theme preference (`light` or `dark`) is saved in
+local storage under `fractal-graph-browser-theme`, and restored on subsequent
+page loads on the same origin. Invalid or unavailable storage defaults to dark;
+storage failures do not prevent switching themes within the current page.
+Native controls follow the selected color scheme. Theme changes apply to all
+panels, results, notices, menus and the Properties dialog.
+
 Tabs have independent search input, scope, selected row, current collection,
 sort/page and navigation history. Background activity is shared per selected
 connection. Background activity and collection status precede the result table.
