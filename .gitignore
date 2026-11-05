@@ -1,0 +1,33 @@
+# Rust build output and generated packages
+target/
+debug/
+release/
+artifacts/
+*.rs.bk
+*.crate
+*.profraw
+*.profdata
+
+# Keep Cargo.lock tracked for reproducible workspace builds.
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Editor and OS metadata
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
+
+# Explicitly downloaded user content
+downloads/

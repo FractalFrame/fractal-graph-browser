@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Fractal Graph Browser</title>
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="Fractal Graph Browser home"><span class="brand-mark">f<span>·</span></span><span>fractal<span class="brand-sub">GRAPH BROWSER</span></span></a>
+    <div class="workspace-label">WORKSPACE</div>
+    <nav aria-label="Workspace navigation">
+      <button class="nav-button active" id="searchView" type="button"><span data-icon="search"></span>Search<span class="nav-shortcut">/</span></button>
+      <button class="nav-button" id="browseView" type="button"><span data-icon="folder"></span>Browse</button>
+      <button class="nav-button" id="transfersView" type="button"><span data-icon="download"></span>Transfers<span id="transferCount" class="count-badge">0</span></button>
+    </nav>
+    <div class="sidebar-note"><span class="small-dot"></span>Local workspace</div>
+    <button id="connectionShortcut" class="sidebar-connection" type="button"><span data-icon="plug"></span><span id="sidebarConnectionLabel">Connect to Graph</span><span>↗</span></button>
+  </aside>
+  <div class="app-shell">
+    <header class="topbar"><div>SharePoint <span class="slash">/</span> OneDrive</div><div class="topbar-right"><span id="streamStatus" class="muted">Connecting…</span><span class="vertical-rule"></span><button id="connectionToggle" class="connection-chip" type="button"><span id="connectionDot" class="status-dot"></span><span id="connectionLabel">Not connected</span><span>⌄</span></button></div></header>
+    <main>
+      <div class="page-heading"><div><div class="eyebrow">MICROSOFT GRAPH</div><h1 id="pageTitle">Search your workspace</h1></div><button id="importButton" class="button secondary" type="button"><span data-icon="upload"></span>Import results</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+
+      <details id="connectionPanel" class="connection-panel card">
+        <summary>Connection settings</summary>
+        <form id="connectionForm">
+          <div class="form-grid">
+            <label>Connection<select id="connectionSelect"><option value="">New connection</option></select></label>
+            <label>Label<input id="connectionName" placeholder="My workspace" maxlength="120"></label>
+            <label class="span-two">Access token<input id="accessToken" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a Graph bearer token"></label>
+            <label>Tenant ID <span class="optional">optional</span><input id="tenantId" placeholder="Tenant context"></label>
+            <label>Token type<select id="tokenKind"><option value="delegated">Delegated / user</option><option value="application">Application</option></select></label>
+            <label>Region <span class="optional">for application search</span><input id="region" placeholder="e.g. NAM, EUR" maxlength="20"></label>
+            <label>Connection requests / sec<input id="connectionRate" type="number" min="0.01" max="100" step="0.01" value="4"></label>
+            <label class="span-two">Outbound User-Agent<input id="userAgent" spellcheck="false" value="Mozilla/5.0 (Windows NT 10.0; Win64; x64)"></label>
+          </div>
+          <div class="form-footer"><button id="clearConnection" class="button danger-text" type="button" disabled>Clear connection</button><button class="button primary" type="submit" id="saveConnection">Set connection</button></div>
+        </form>
+      </details>
+
+      <div id="notice" class="notice" role="status" hidden><span id="noticeText"></span><button type="button" id="dismissNotice" aria-label="Dismiss message">×</button></div>
+
+      <section class="card search-card" aria-label="Search controls" id="searchCard">
+        <form id="searchForm">
+          <div class="query-label"><label for="query">Search query</label><span>KQL supported</span></div>
+          <div class="query-row"><span data-icon="search"></span><input id="query" placeholder='invoice OR receipt' aria-describedby="effectiveQuery" required maxlength="8192" autocomplete="off"><button class="button primary" type="submit" id="runSearch">Search<span>↵</span></button></div>
+          <div class="scope-row"><label class="inline-label">Search in<select id="searchTarget"><option value="driveItem">Files & folders</option><option value="site">Sites</option></select></label><label class="scope-input"><span data-icon="globe"></span><input id="searchScope" placeholder="All accessible content, or enter a site URL / ID" aria-label="Search site scope"></label></div>
+          <div class="query-preview"><span>QUERY</span><code id="effectiveQuery">Your query will appear here</code></div>
+          <details id="advancedOptions" class="advanced"><summary>Limits & download defaults<span>Optional</span></summary><div class="form-grid options-grid">
+            <label>Maximum results<input id="maxResults" type="number" min="1" placeholder="All retrievable results"></label>
+            <label>Time limit (seconds)<input id="maxSeconds" type="number" min="1" placeholder="No limit"></label>
+            <label>Job requests / sec<input id="requestRate" type="number" min="0.01" max="100" step="0.01" value="2"></label>
+            <label>Parallel downloads<input id="parallel" type="number" min="1" max="16" value="4"></label>
+            <label>Bandwidth (MiB / sec)<input id="bandwidth" type="number" min="0.001" step="any" placeholder="No cap"></label>
+            <label>Maximum files<input id="maxFiles" type="number" min="1" placeholder="No limit"></label>
+            <label>Download byte limit (MiB)<input id="maxBytes" type="number" min="0.001" step="any" placeholder="No limit"></label>
+          </div></details>
+        </form>
+      </section>
+
+      <section class="card browse-card" id="browseCard" aria-label="Open a location" hidden><form id="browseForm"><label for="browseKind">Open a location</label><div class="browse-row"><select id="browseKind"><option value="me">My OneDrive</option><option value="site">SharePoint site</option><option value="drive">Drive / document library</option><option value="user">User's OneDrive</option></select><input id="browseAddress" placeholder="No address needed" aria-label="Site URL or resource ID" disabled><input id="browseItem" placeholder="Folder ID (optional)" aria-label="Folder ID" hidden><button type="submit" class="button primary">Open location<span>→</span></button></div></form></section>
+
+      <section id="jobsSection" class="jobs-section"><div class="section-heading"><div><span data-icon="activity"></span><h2>Background activity</h2><span id="jobCount" class="muted">0 jobs</span></div><button id="clearFinished" class="text-button" type="button" title="Clear completed job records">Clear finished</button></div><div id="jobsList" class="jobs-list"><div class="jobs-empty">No background activity</div></div><p class="download-location">Download location: <code id="downloadRoot">./downloads/</code></p></section>
+
+      <section class="card results-card" aria-label="Results">
+        <div class="results-toolbar"><div class="collection-title"><span id="collectionIcon" data-icon="layers"></span><h2 id="collectionTitle">Your results</h2><span id="resultCount" class="count-badge">0</span><span id="collectionState" class="state-badge">Ready</span></div><div class="toolbar-actions"><button id="backButton" class="icon-button" type="button" title="Back" aria-label="Go back" disabled><span data-icon="back"></span></button><button id="cancelSearch" class="button small secondary" type="button" hidden>Stop collection</button><button id="exportButton" class="button small secondary" type="button" disabled><span data-icon="export"></span>Export JSON</button></div></div>
+        <div id="collectionMessage" class="collection-message" aria-live="polite"></div>
+        <div id="breadcrumbs" class="breadcrumbs" aria-label="Location breadcrumbs" hidden></div>
+        <div class="result-controls">
+          <details id="resultFilters" class="result-filters"><summary><span data-icon="search"></span>Filter rules<span id="filterRuleCount" class="count-badge">0</span></summary><div class="filter-editor"><div id="filterRules" class="filter-rules"></div><div class="filter-actions"><button id="addIncludeRule" class="button small secondary" type="button" disabled>+ Include</button><button id="addExcludeRule" class="button small secondary" type="button" disabled>+ Exclude</button><button id="clearFilterRules" class="text-button" type="button" disabled>Clear rules</button></div></div></details>
+          <nav class="pagination pagination-top" aria-label="Top result pagination"><span id="pageSummaryTop" aria-live="polite">No items to display</span><div><label>Rows<select id="pageSizeTop" aria-label="Rows per page above results"><option>50</option><option>100</option><option>200</option></select></label><button id="previousPageTop" class="icon-button" type="button" aria-label="Previous page above results" disabled>←</button><span id="pageNumberTop">1 / 1</span><button id="nextPageTop" class="icon-button" type="button" aria-label="Next page above results" disabled>→</button></div></nav>
+        </div>
+        <div class="table-scroll"><table><thead><tr><th class="name-col"><button type="button" data-sort="name">Name <span>↕</span></button></th><th>Location</th><th><button type="button" data-sort="modified">Modified <span>↕</span></button></th><th><button type="button" data-sort="size">Size <span>↕</span></button></th></tr></thead><tbody id="resultRows"></tbody></table></div>
+        <div id="emptyState" class="empty-state"><span class="empty-icon" data-icon="search"></span><h3 id="emptyTitle">No results yet</h3><p id="emptyText">Search or import a collection.</p></div>
+        <footer class="pagination"><span id="pageSummary">No items to display</span><div><label>Rows<select id="pageSize"><option>50</option><option>100</option><option>200</option></select></label><button id="previousPage" class="icon-button" type="button" aria-label="Previous page" disabled>←</button><span id="pageNumber">1 / 1</span><button id="nextPage" class="icon-button" type="button" aria-label="Next page" disabled>→</button></div></footer>
+      </section>
+
+      <footer class="app-footer"><span>Fractal Graph Browser</span><span>Microsoft Graph v1.0</span></footer>
+    </main>
+  </div>
+  <div id="itemMenu" class="context-menu" role="menu" aria-label="Item actions" hidden><button id="menuOpenDirectory" role="menuitem" type="button"><span data-icon="folder"></span>Open directory</button><button id="menuDownload" role="menuitem" type="button"><span data-icon="download"></span>Download</button><button id="menuProperties" role="menuitem" type="button"><span data-icon="info"></span>Properties</button></div>
+  <dialog id="propertiesDialog"><div class="dialog-header"><div><div class="eyebrow">ITEM DETAILS</div><h2 id="propertiesTitle">Properties</h2></div><button id="closeProperties" class="icon-button" aria-label="Close properties" type="button">×</button></div><p id="propertiesSource" class="muted"></p><pre id="propertiesContent"></pre><div class="dialog-footer"><span id="propertiesStatus" role="status"></span><button id="refreshProperties" class="button secondary" type="button">Refresh from Graph</button></div></dialog>
+</body>
+</html>
